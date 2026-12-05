@@ -1,5 +1,6 @@
 package com.javatechie.controller;
 
+import com.javatechie.DTO.ReservedSeatsResponse;
 import com.javatechie.request.BookingRequest;
 import com.javatechie.response.BookingResponse;
 import com.javatechie.service.BookingService;
@@ -29,6 +30,16 @@ public class BookingController {
         if (response == null) {
             return ResponseEntity.notFound().build();
         }
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/shows/{showId}/reserved-seats")
+    public ResponseEntity<ReservedSeatsResponse> getReservedSeats(
+            @PathVariable String showId) {
+
+        ReservedSeatsResponse response =
+                bookingService.getReservedSeats(showId);
+
         return ResponseEntity.ok(response);
     }
 }

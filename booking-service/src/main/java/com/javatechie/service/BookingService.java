@@ -12,6 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import com.javatechie.DTO.ReservedSeatsResponse;
+import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 
 
@@ -95,5 +99,40 @@ public class BookingService {
             return null;
         }
         return EntityToBookingResponseMapper.map(booking);
+    }
+
+    public ReservedSeatsResponse getReservedSeats(String showId) {
+
+        log.info("Getting reserved seats for show {}", showId);
+
+        // Status that make seats unavailable
+        List<String> statuses = List.of("PENDING", "CONFIRMED");
+
+        // Retrieve bookings for this show
+        List<Booking> bookings =
+                bookingRepository.findByShowIdAndStatusIn(
+                        showId,
+                        statuses
+                );
+
+        // Collect all reserved seat IDs without duplicates
+        Set<String> reservedSeats = new LinkedHashSet<>();
+
+        for (Booking booking : bookings) {
+            if (booking.getSeatIds() != null) {
+                reservedSeats.addAll(booking.getSeatIds());
+            }
+        }
+
+        log.info(
+                "Found {} reserved seats for show {}",
+                reservedSeats.size(),
+                showId
+        );
+
+        return new ReservedSeatsResponse(
+                showId,
+                List.copyOf(reservedSeats)
+        );
     }
 }

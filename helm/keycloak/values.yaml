@@ -1,0 +1,64 @@
+
+replicas: 1
+
+command:
+  - "/opt/keycloak/bin/kc.sh"
+  - "start-dev"
+
+extraEnv: |
+  - name: KC_BOOTSTRAP_ADMIN_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-admin
+        key: username
+
+  - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: keycloak-admin
+        key: password
+
+  - name: KC_HOSTNAME
+    value: "http://auth.booking.local"
+
+resources:
+  requests:
+    memory: 768Mi
+    cpu: 500m
+  limits:
+    memory: 1536Mi
+    cpu: 2000m
+
+startupProbe: |
+  httpGet:
+    path: /health/started
+    port: http-internal
+    scheme: HTTP
+  initialDelaySeconds: 30
+  timeoutSeconds: 5
+  periodSeconds: 10
+  failureThreshold: 90
+
+http:
+  relativePath: /
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  rules:
+    - host: auth.booking.local
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "128k"
+
+
+extraVolumes: |
+  - name: keycloak-data
+    persistentVolumeClaim:
+      claimName: keycloak-data-pvc
+
+extraVolumeMounts: |
+  - name: keycloak-data
+    mountPath: /opt/keycloak/data
