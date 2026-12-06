@@ -100,7 +100,7 @@ export class AppComponent implements OnInit {
   }
 
 
-  async loadReservedSeats(): Promise<void> {
+   async loadReservedSeats(): Promise<void> {
     if (!this.authService.isLoggedIn()) {
       this.occupiedSeats = [];
       return;
@@ -113,7 +113,6 @@ export class AppComponent implements OnInit {
       this.occupiedSeats = Array.isArray(seats) ? seats : [];
     } catch (error) {
       console.error('Impossible de charger les sièges réservés :', error);
-    
     }
   }
 

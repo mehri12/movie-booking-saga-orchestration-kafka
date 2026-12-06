@@ -11,7 +11,7 @@ export interface BookingRequest {
 
 export interface ReservedSeatsResponse {
   showId: string;
-  reservedSeats: string[];
+  reservedSeatIds: string[];
 }
 
 export interface BookingResponse {
@@ -43,6 +43,6 @@ export class BookingService {
       .get<ReservedSeatsResponse>(
         `${this.baseUrl}/shows/${showId}/reserved-seats`,
       )
-      .pipe(map(response => response.reservedSeats ?? []));
+      .pipe(map(response => response.reservedSeatIds ?? []));
   }
 }
