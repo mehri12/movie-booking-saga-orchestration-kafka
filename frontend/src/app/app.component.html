@@ -1,94 +1,379 @@
-<main class="page">
-  <header class="intro">
-    <h1>Réservation de places de cinéma</h1>
-    <p>
-      Choisissez une salle et vos sièges. La demande traverse plusieurs services
-      (stock des sièges, paiement) : le billet change d'état quand le résultat arrive.
-    </p>
-  </header>
 
-  <div class="layout">
-    <section class="booking" aria-labelledby="booking-title">
-      <h2 id="booking-title">Votre réservation</h2>
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-container">
 
-      <div class="field">
-        <label for="user">Nom d'utilisateur</label>
-        <input id="user" type="text" autocomplete="off" [(ngModel)]="userId" />
-      </div>
+    <a class="brand" href="/">
+      <span class="brand-icon">T</span>
+      <span>CINE<span class="brand-highlight">BOOK</span></span>
+    </a>
 
-      <div class="field">
-        <label for="show">Salle</label>
-        <select id="show" [ngModel]="showId" (ngModelChange)="onShowChange($event)">
-          @for (show of shows; track show.id) {
-            <option [value]="show.id">{{ show.title }}</option>
+    @if (authService.isLoggedIn()) {
+
+      <div class="nav-right">
+
+        <span class="nav-welcome">
+          Bienvenue, {{ getUsername() }}
+        </span>
+
+        <div class="profile-container">
+
+          <button
+            class="profile-button"
+            type="button"
+            (click)="toggleProfileMenu()">
+
+            <span class="profile-avatar">
+              {{ getUserInitial() }}
+            </span>
+
+            <span class="profile-name">
+              {{ getUsername() }}
+            </span>
+
+            <span class="dropdown-arrow">⌄</span>
+          </button>
+
+          @if (showProfileMenu) {
+            <div class="profile-dropdown">
+
+              <div class="profile-info">
+                <strong>{{ getUsername() }}</strong>
+                <small>{{ getEmail() }}</small>
+              </div>
+
+              <div class="dropdown-divider"></div>
+
+              <button
+                type="button"
+                class="logout-button"
+                (click)="logout()">
+                <span>↪</span>
+                Déconnexion
+              </button>
+
+            </div>
           }
-        </select>
-      </div>
 
-      <fieldset class="seats">
-        <legend>Sièges</legend>
-        <div class="screen" aria-hidden="true">Écran</div>
-        <div class="seat-row">
-          @for (seat of seats; track seat) {
-            <button
-              type="button"
-              class="seat"
-              [class.selected]="isSelected(seat)"
-              [attr.aria-pressed]="isSelected(seat)"
-              (click)="toggleSeat(seat)"
-            >
-              {{ seat }}
-            </button>
-          }
         </div>
-        <p class="hint">Certains sièges sont déjà pris : la réservation sera alors refusée.</p>
-      </fieldset>
+      </div>
+    }
+  </div>
+</header>
 
-      <div class="field">
-        <label for="amount">Montant</label>
-        <input id="amount" type="number" min="1" [(ngModel)]="amount" />
-        <p class="hint">Dans les scénarios de test, 1000 est accepté et 2500 est refusé.</p>
+@if (authService.isLoggedIn()) {
+
+  <main class="page-container">
+
+    <!-- INTRODUCTION -->
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">EXPÉRIENCE CINÉMA</span>
+        <h1>Réservez votre <span>place</span></h1>
+        <p>Choisissez vos sièges et profitez de votre séance.</p>
       </div>
 
-      @if (errorMessage) {
-        <p class="error" role="alert">{{ errorMessage }}</p>
-      }
-
-      <button type="button" class="book" [disabled]="inProgress" (click)="book()">
-        {{ bookLabel }}
-      </button>
+      <div class="cinema-badge">
+        <span class="live-dot"></span>
+        Réservation en ligne
+      </div>
     </section>
 
-    <aside class="result" aria-live="polite" aria-labelledby="ticket-title">
-      <h2 id="ticket-title">Votre billet</h2>
+    <div class="booking-layout">
 
-      @if (reservationId) {
-        <article class="ticket" [attr.data-status]="status">
-          <div class="ticket-main">
-            <p class="ticket-show">{{ bookedShowTitle }}</p>
-            <p class="ticket-seats">Sièges {{ bookedSeats.join(', ') }}</p>
-            <dl class="ticket-facts">
-              <dt>Utilisateur</dt>
-              <dd>{{ bookedUser }}</dd>
-              <dt>Montant</dt>
-              <dd>{{ bookedAmount }}</dd>
-            </dl>
-            <p class="status-message">{{ statusMessage }}</p>
+      <!-- PARTIE GAUCHE : SALLE -->
+      <section class="cinema-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Choisissez vos sièges</h2>
+            <p>Sélectionnez vos places dans la salle.</p>
           </div>
-          <div class="ticket-stub">
-            <span class="stub-label">Code de réservation</span>
-            <span class="stub-code">{{ reservationId }}</span>
-            <span class="stamp">{{ statusLabel }}</span>
-          </div>
-        </article>
-      } @else {
-        <div class="ticket-empty">
-          <p>
-            Choisissez vos sièges puis lancez la réservation : votre billet
-            apparaîtra ici avec son état.
-          </p>
+
+          <span class="seat-counter">
+            {{ selectedCount }} sélectionné(s)
+          </span>
         </div>
-      }
-    </aside>
-  </div>
-</main>
+
+        <!-- CHOIX DE LA SÉANCE -->
+        <div class="show-selector">
+          <label for="show">Séance</label>
+
+          <select
+            id="show"
+            [(ngModel)]="showId"
+            (ngModelChange)="onShowChange()">
+
+            @for (show of shows; track show.id) {
+              <option [value]="show.id">
+                {{ show.title }} — {{ show.subtitle }}
+              </option>
+            }
+
+          </select>
+        </div>
+
+        <!-- ÉCRAN -->
+        <div class="screen-area">
+          <div class="screen-light"></div>
+          <div class="screen"></div>
+          <span>ÉCRAN</span>
+        </div>
+
+        <!-- PLAN DES SIÈGES -->
+        <div class="seat-map">
+
+          @for (row of rows; track row) {
+
+            <div class="seat-row">
+
+              <span class="row-label">{{ row }}</span>
+
+              @for (number of [1,2,3,4,5,6,7,8,9,10,11,12]; track number) {
+
+                @let seatId = getSeatId(row, number);
+
+                <button
+                  type="button"
+                  class="seat"
+                  [class.occupied]="isOccupied(seatId)"
+                  [class.selected]="isSelected(seatId)"
+                  [disabled]="isOccupied(seatId) || isSubmitting"
+                  [attr.aria-label]="'Siège ' + seatId"
+                  [title]="'Siège ' + seatId"
+                  (click)="toggleSeat(seatId)">
+
+                  <span>{{ number }}</span>
+                </button>
+
+                @if (number === 6) {
+                  <span class="seat-aisle"></span>
+                }
+
+              }
+
+              <span class="row-label">{{ row }}</span>
+
+            </div>
+          }
+
+        </div>
+
+        <!-- LÉGENDE -->
+        <div class="legend">
+
+          <div class="legend-item">
+            <span class="legend-seat available"></span>
+            Disponible
+          </div>
+
+          <div class="legend-item">
+            <span class="legend-seat selected"></span>
+            Sélectionné
+          </div>
+
+          <div class="legend-item">
+            <span class="legend-seat occupied"></span>
+            Occupé
+          </div>
+
+        </div>
+
+        <p class="simulation-note">
+          Les sièges occupés sont simulés temporairement pour ce prototype.
+        </p>
+
+      </section>
+
+      <!-- PARTIE DROITE : RÉSUMÉ -->
+      <aside class="summary-panel">
+
+        <div class="summary-header">
+          <span class="summary-icon">▣</span>
+          <div>
+            <h2>Votre réservation</h2>
+            <p>Récapitulatif de votre sélection</p>
+          </div>
+        </div>
+
+        <div class="summary-content">
+
+          <div class="summary-line">
+            <span>Salle / Séance</span>
+            <strong>{{ showId }}</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Identifiant utilisateur</span>
+            <input
+              type="text"
+              [value]="getUsername()"
+              readonly
+              placeholder="Ex : user1"
+              [disabled]="isSubmitting"
+/>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="selected-title">
+            Sièges sélectionnés
+          </div>
+
+          @if (selectedSeats.length > 0) {
+
+            <div class="selected-seats">
+              @for (seat of selectedSeats; track seat) {
+                <span class="selected-seat-tag">{{ seat }}</span>
+              }
+            </div>
+
+          } @else {
+
+            <div class="empty-selection">
+              Aucun siège sélectionné
+            </div>
+
+          }
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-line">
+            <span>Nombre de places</span>
+            <strong>{{ selectedCount }}</strong>
+          </div>
+
+          <div class="summary-line">
+            <span>Prix par place</span>
+            <strong>{{ seatPrice }} DT</strong>
+          </div>
+
+          <div class="total-line">
+            <span>Total</span>
+            <strong>{{ totalAmount }} DT</strong>
+          </div>
+
+          <button
+            type="button"
+            class="book-button"
+            [disabled]="selectedCount === 0 || isSubmitting"
+            (click)="book()">
+
+            @if (isSubmitting) {
+              <span class="loader"></span>
+              Traitement en cours...
+            } @else {
+              Confirmer la réservation
+              <span>→</span>
+            }
+
+          </button>
+
+          <p class="secure-note">
+            <span>●</span>
+            Requête envoyée à votre système de réservation
+          </p>
+
+        </div>
+
+        <!-- ERREUR -->
+        @if (errorMessage) {
+          <div class="error-box">
+            <strong>Erreur</strong>
+            <p>{{ errorMessage }}</p>
+          </div>
+        }
+
+        <!-- RÉSULTAT RÉEL DU BACKEND -->
+        @if (reservationId) {
+
+          <div class="reservation-result">
+
+            <div class="result-heading">
+              <span>Résultat de réservation</span>
+              <span class="result-check">✓</span>
+            </div>
+
+            <div class="result-id">
+              <small>Identifiant de réservation</small>
+              <strong>{{ reservationId }}</strong>
+            </div>
+
+            <div class="status-container">
+              <small>Statut retourné par le backend</small>
+
+              <span class="status-badge" [ngClass]="getStatusClass()">
+                {{ reservationStatus }}
+              </span>
+            </div>
+
+            <p class="status-message">
+              {{ reservationMessage }}
+            </p>
+
+            @if (isPolling) {
+              <div class="polling-message">
+                <span class="loader small"></span>
+                Actualisation du statut...
+              </div>
+            }
+
+            <button
+              type="button"
+              class="reset-button"
+              [disabled]="isSubmitting || isPolling"
+              (click)="resetBooking()">
+              Nouvelle réservation
+            </button>
+
+          </div>
+
+        }
+
+      </aside>
+
+    </div>
+
+    <footer class="page-footer">
+      <span>CINEBOOK</span>
+      <span>Prototype de réservation — Environnement de test</span>
+    </footer>
+
+  </main>
+
+} @else {
+
+  <!-- PAGE DE CONNEXION -->
+  <main class="login-page">
+
+    <div class="login-card">
+
+      <div class="login-logo">T</div>
+
+      <span class="eyebrow">BIENVENUE AU CINÉMA</span>
+
+      <h1>Votre prochaine séance commence ici.</h1>
+
+      <p>
+        Connectez-vous pour choisir vos sièges et effectuer une réservation.
+      </p>
+
+      <button
+        type="button"
+        class="login-button"
+        (click)="login()">
+
+        Se connecter avec Keycloak
+        <span>→</span>
+
+      </button>
+
+      <small class="login-security">
+        Authentification sécurisée
+      </small>
+
+    </div>
+
+  </main>
+
+}
