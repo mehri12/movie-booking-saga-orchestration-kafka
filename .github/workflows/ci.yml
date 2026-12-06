@@ -9,6 +9,8 @@ on:
 jobs:
   build-services:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_OPTS: -Dmaven.wagon.http.retryHandler.count=5 -Dmaven.wagon.http.retryHandler.requestSentEnabled=true -Dmaven.wagon.httpconnection.retryHandler.count=5
     strategy:
       fail-fast: false
       matrix:
