@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -20,7 +20,7 @@ interface Show {
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
 
   // --------------------------------------------------
   // AUTHENTIFICATION
@@ -61,11 +61,14 @@ export class AppComponent {
 
   // Simulation temporaire des sièges occupés.
   // Cette liste ne provient PAS encore du backend.
-  readonly occupiedSeats: string[] = [
-    'A3', 'A4', 'B7', 'B8',
-    'C2', 'C11', 'D5', 'E9',
-    'F3', 'G10', 'H6'
-  ];
+//  readonly occupiedSeats: string[] = [
+//    'A3', 'A4', 'B7', 'B8',
+//    'C2', 'C11', 'D5', 'E9',
+//    'F3', 'G10', 'H6'
+//  ];
+
+    // Sièges déjà réservés, fournis par le backend.
+  occupiedSeats: string[] = [];
 
   selectedSeats: string[] = [];
 
@@ -92,7 +95,26 @@ export class AppComponent {
     private bookingService: BookingService
   ) {}
 
-  
+  ngOnInit(): void {
+    this.loadReservedSeats();
+  }
+
+
+  async loadReservedSeats(): Promise<void> {
+    if (!this.authService.isLoggedIn()) {
+      this.occupiedSeats = [];
+      return;
+    }
+
+    try {
+      this.occupiedSeats = await firstValueFrom(
+        this.bookingService.getReservedSeats(this.showId)
+      );
+    } catch (error) {
+      console.error('Impossible de charger les sièges réservés :', error);
+      this.occupiedSeats = [];
+    }
+  }
 
   // --------------------------------------------------
   // UTILISATEUR / PROFIL
@@ -165,6 +187,7 @@ export class AppComponent {
     this.reservationStatus = '';
     this.reservationMessage = '';
     this.errorMessage = '';
+    this.loadReservedSeats();
   }
 
   // --------------------------------------------------
@@ -221,6 +244,9 @@ export class AppComponent {
     console.log('Réservation envoyée au backend :', request);
 
     try {
+      
+      
+
       // Véritable appel HTTP vers BookingService.
       const response = await firstValueFrom(
         this.bookingService.bookSeats(request)
@@ -232,6 +258,12 @@ export class AppComponent {
       this.reservationStatus = response.status;
 
       this.reservationMessage = this.getStatusMessage(response.status);
+
+      if (this.reservationId && !this.isFinalStatus(response.status)) {
+        await this.followStatus();
+      }
+
+      await this.loadReservedSeats();
 
       // Suivi du traitement réel de la Saga.
       if (this.reservationId && !this.isFinalStatus(response.status)) {

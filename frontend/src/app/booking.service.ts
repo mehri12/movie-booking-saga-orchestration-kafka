@@ -32,4 +32,10 @@ export class BookingService {
       `${this.baseUrl}/bookings/${reservationId}`,
     );
   }
+
+    getReservedSeats(showId: string): Observable<string[]> {
+    return this.http.get<string[]>(
+      `${this.baseUrl}/shows/${showId}/reserved-seats`,
+    );
+  }
 }

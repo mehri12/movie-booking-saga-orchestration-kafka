@@ -8,7 +8,7 @@ describe('AppComponent', () => {
   let authServiceMock: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
-    authServiceMock = jasmine.createSpyObj<AuthService>('AuthService', [
+    authServiceMock = jasmine.createSpyObj<AuthService>('AuthService',  [
       'isLoggedIn',
       'getUsername',
       'getEmail',
