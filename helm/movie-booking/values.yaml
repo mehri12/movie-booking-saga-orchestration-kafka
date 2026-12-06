@@ -4,7 +4,7 @@
 image:
   registry: ghcr.io/mehri12
   # Valeur écrite par la CI (job update-image-tag) à chaque version.
-  tag: "b344edebb41bf08f290e2134c94788ba68a38796"
+  tag: "63d6a69d97924aa334a5e7e5e9230e562eff7cde"
 
 # Contenu des ConfigMaps (données non sensibles).
 config:
