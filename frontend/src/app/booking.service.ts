@@ -1,12 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 export interface BookingRequest {
   userId: string;
   showId: string;
   seatIds: string[];
   amount: number;
+}
+
+export interface ReservedSeatsResponse {
+  showId: string;
+  reservedSeats: string[];
 }
 
 export interface BookingResponse {
@@ -34,8 +39,10 @@ export class BookingService {
   }
 
     getReservedSeats(showId: string): Observable<string[]> {
-    return this.http.get<string[]>(
-      `${this.baseUrl}/shows/${showId}/reserved-seats`,
-    );
+    return this.http
+      .get<ReservedSeatsResponse>(
+        `${this.baseUrl}/shows/${showId}/reserved-seats`,
+      )
+      .pipe(map(response => response.reservedSeats ?? []));
   }
 }

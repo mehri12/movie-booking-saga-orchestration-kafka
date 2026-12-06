@@ -107,9 +107,10 @@ export class AppComponent implements OnInit {
     }
 
     try {
-      this.occupiedSeats = await firstValueFrom(
+      const seats = await firstValueFrom(
         this.bookingService.getReservedSeats(this.showId)
       );
+      this.occupiedSeats = Array.isArray(seats) ? seats : [];
     } catch (error) {
       console.error('Impossible de charger les sièges réservés :', error);
     
