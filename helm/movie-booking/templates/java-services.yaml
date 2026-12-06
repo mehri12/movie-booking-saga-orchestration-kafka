@@ -42,6 +42,10 @@ spec:
                   name: {{ $.Values.database.passwordSecret.name }}
                   key: {{ $.Values.database.passwordSecret.key }}
             {{- end }}
+            {{- if hasKey $svc "securityEnabled" }}
+            - name: APP_SECURITY_ENABLED
+              value: {{ $svc.securityEnabled | quote }}
+            {{- end }}
             # Active les groupes /actuator/health/liveness et /readiness
             - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
               value: "true"

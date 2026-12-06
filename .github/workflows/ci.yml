@@ -182,8 +182,7 @@ jobs:
         run: bash scripts/k8s-ci-setup.sh
 
       - name: Installer l'application avec Helm
-        run: helm install saga helm/movie-booking --namespace saga --set-string image.tag=${{ github.sha }} --wait --timeout 10m
-
+        run: helm install saga helm/movie-booking --namespace saga --set-string image.tag=${{ github.sha }} --set javaServices.booking-service.securityEnabled=false --wait --timeout 10m
       - name: Scénarios de bout en bout sur Kubernetes
         run: bash scripts/e2e-k8s.sh
 

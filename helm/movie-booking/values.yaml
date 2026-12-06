@@ -76,6 +76,7 @@ javaServices:
     port: 9191
     replicas: 1
     database: true
+    securityEnabled: true
     exposeService: true
     autoscaling:
       enabled: true
