@@ -28,6 +28,18 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
 
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://auth.booking.local/realms/movie-booking}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak-keycloakx-http.keycloack.svc.cluster.local/realms/movie-booking/protocol/openid-connect/certs}
+
+  app:
+    security:
+      enabled: ${APP_SECURITY_ENABLED:true}
+
 management:
   endpoints:
     web:
