@@ -78,6 +78,7 @@
           },
           "database": { "type": "boolean" },
           "exposeService": { "type": "boolean" },
+          "securityEnabled": {"type": "boolean"},
           "autoscaling": {
             "type": "object",
             "additionalProperties": false,
