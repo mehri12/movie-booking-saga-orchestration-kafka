@@ -100,6 +100,11 @@ public class SecurityConfig {
                                 "/booking-service/bookings/**"
                         ).hasAnyRole("USER", "ADMIN")
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/booking-service/shows/*/reserved-seats"
+                        ).hasAnyRole("USER", "ADMIN")
+
                         .anyRequest().denyAll()
                 )
 

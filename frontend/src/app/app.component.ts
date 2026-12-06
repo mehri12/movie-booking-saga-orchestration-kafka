@@ -112,7 +112,7 @@ export class AppComponent implements OnInit {
       );
     } catch (error) {
       console.error('Impossible de charger les sièges réservés :', error);
-      this.occupiedSeats = [];
+    
     }
   }
 
